@@ -6,26 +6,23 @@ namespace Dot\Session;
 
 use Dot\Session\Options\SessionOptions;
 use Laminas\Session\Container;
-use Laminas\Session\SessionManager;
+use Laminas\Session\ManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
+use function is_int;
 use function time;
 
 class SessionMiddleware implements MiddlewareInterface
 {
-    protected SessionManager $defaultSessionManager;
-
-    protected SessionOptions $options;
+    public const LAST_ACTIVITY = 'LAST_ACTIVITY';
 
     public function __construct(
-        SessionManager $sessionManager,
-        SessionOptions $options
+        protected ManagerInterface $sessionManager,
+        protected SessionOptions $options,
     ) {
-        $this->defaultSessionManager = $sessionManager;
-        $this->options               = $options;
         Container::setDefaultManager($sessionManager);
     }
 
@@ -33,16 +30,22 @@ class SessionMiddleware implements MiddlewareInterface
         ServerRequestInterface $request,
         RequestHandlerInterface $handler
     ): ResponseInterface {
-        $now = time();
-        if (
-            isset($this->defaultSessionManager->getStorage()['LAST_ACTIVITY'])
-            &&
-            ($now - $this->defaultSessionManager->getStorage()['LAST_ACTIVITY'])
-            > $this->options->getRememberMeInactive()
-        ) {
-            $this->defaultSessionManager->destroy(['send_expire_cookie' => true, 'clear_storage' => true]);
-            $this->defaultSessionManager->start();
+        $this->sessionManager->start();
+
+        $storage      = $this->sessionManager->getStorage();
+        $now          = time();
+        $lastActivity = $storage[self::LAST_ACTIVITY] ?? null;
+
+        if (is_int($lastActivity) && $now - $lastActivity > $this->options->getRememberMeInactive()) {
+            $this->sessionManager->destroy();
+            $this->sessionManager->expireSessionCookie();
+            $this->sessionManager->start();
+            $storage = $this->sessionManager->getStorage();
+            $storage->clear();
         }
+
+        $storage[self::LAST_ACTIVITY] = $now;
+
         return $handler->handle($request);
     }
 }
