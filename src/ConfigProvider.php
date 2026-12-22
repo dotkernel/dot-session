@@ -7,23 +7,23 @@ namespace Dot\Session;
 use Dot\Session\Factory\SessionMiddlewareFactory;
 use Dot\Session\Factory\SessionOptionsFactory;
 use Dot\Session\Options\SessionOptions;
-use Laminas\Session\Config\ConfigInterface;
-use Laminas\Session\ManagerInterface;
-use Laminas\Session\Service\SessionConfigFactory;
-use Laminas\Session\Service\SessionManagerFactory;
-use Laminas\Session\Service\StorageFactory;
-use Laminas\Session\SessionManager;
+use Laminas\Session\ConfigProvider as LaminasSessionConfigProvider;
 use Laminas\Session\Storage\SessionArrayStorage;
-use Laminas\Session\Storage\StorageInterface;
 
 class ConfigProvider
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(): array
     {
         return [
             'dependencies'       => $this->getDependencyConfig(),
             'session_manager'    => [
-                'validators' => [],
+                'validators' => [
+                    'classes' => [],
+                    'options' => [],
+                ],
                 'options'    => [],
             ],
             'session_storage'    => [
@@ -33,19 +33,18 @@ class ConfigProvider
         ];
     }
 
+    /**
+     * Returns the dependency config of laminas-session, with the dot-session services added.
+     *
+     * @return array<string, mixed>
+     */
     public function getDependencyConfig(): array
     {
-        return [
-            'aliases'   => [
-                SessionManager::class => ManagerInterface::class,
-            ],
-            'factories' => [
-                ConfigInterface::class   => SessionConfigFactory::class,
-                ManagerInterface::class  => SessionManagerFactory::class,
-                StorageInterface::class  => StorageFactory::class,
-                SessionOptions::class    => SessionOptionsFactory::class,
-                SessionMiddleware::class => SessionMiddlewareFactory::class,
-            ],
-        ];
+        $dependencies = (new LaminasSessionConfigProvider())->getDependencyConfig();
+
+        $dependencies['factories'][SessionOptions::class]    = SessionOptionsFactory::class;
+        $dependencies['factories'][SessionMiddleware::class] = SessionMiddlewareFactory::class;
+
+        return $dependencies;
     }
 }

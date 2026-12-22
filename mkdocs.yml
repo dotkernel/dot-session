@@ -2,11 +2,21 @@ docs_dir: docs/book
 site_dir: docs/html
 extra:
   project: Packages
-  current_version: v5
+  current_version: v6
   versions:
+    - v6
     - v5
 nav:
   - Home: index.md
+  - v6:
+      - Overview: v6/overview.md
+      - Installation: v6/installation.md
+      - Configuration: v6/configuration.md
+      - Usage: v6/usage.md
+      - Reference:
+          - "Inject using a factory": v6/usage/factory.md
+          - "Inject using dot-dependency-injection": v6/usage/injection.md
+      - "Upgrading from 5.x": v6/upgrading.md
   - v5:
       - Overview: v5/overview.md
       - Installation: v5/installation.md

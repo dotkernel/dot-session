@@ -9,16 +9,21 @@ use PHPUnit\Framework\TestCase;
 
 class SessionOptionsTest extends TestCase
 {
-    public function testGetRememberMeInactive(): void
+    public function testDefaultRememberMeInactive(): void
     {
-        $sessionOptions = new SessionOptions();
-        $this->assertIsInt($sessionOptions->getRememberMeInactive());
+        $this->assertSame(1800, (new SessionOptions())->getRememberMeInactive());
     }
 
     public function testSetRememberMeInactive(): void
     {
         $sessionOptions = new SessionOptions();
         $sessionOptions->setRememberMeInactive(100);
-        $this->assertEquals(100, $sessionOptions->getRememberMeInactive());
+        $this->assertSame(100, $sessionOptions->getRememberMeInactive());
+    }
+
+    public function testConstructorSetsRememberMeInactive(): void
+    {
+        $sessionOptions = new SessionOptions(['rememberMeInactive' => 300]);
+        $this->assertSame(300, $sessionOptions->getRememberMeInactive());
     }
 }

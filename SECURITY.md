@@ -4,7 +4,8 @@
 
 | Version | Supported          | PHP Version                                                                                                 |
 |---------|--------------------|-------------------------------------------------------------------------------------------------------------|
-| 5.x     | :white_check_mark: | ![PHP from Packagist (specify version)](https://img.shields.io/packagist/php-v/dotkernel/dot-session/5.8.0) |
+| 6.x     | :white_check_mark: | ![PHP from Packagist (specify version)](https://img.shields.io/packagist/php-v/dotkernel/dot-session/6.0.0) |
+| 5.x     | :white_check_mark: | ![PHP from Packagist (specify version)](https://img.shields.io/packagist/php-v/dotkernel/dot-session/5.9.0) |
 | <= 4.x  | :x:                |                                                                                                             |
 
 ## Reporting Potential Security Issues

@@ -7,8 +7,7 @@ namespace Dot\Session\Options;
 use Laminas\Stdlib\AbstractOptions;
 
 /**
- * @template TValue
- * @template-extends AbstractOptions<TValue>
+ * @extends AbstractOptions<int>
  */
 class SessionOptions extends AbstractOptions
 {
